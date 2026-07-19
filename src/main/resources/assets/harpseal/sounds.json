@@ -1,0 +1,105 @@
+{
+	"entity.harpseal.harp_seal.idle": {
+		"subtitle": "subtitles.harpseal.harp_seal.idle",
+		"sounds": [
+			"harpseal:idle1",
+			"harpseal:idle2",
+			"harpseal:idle3",
+			"harpseal:idle4",
+			"harpseal:idle5",
+			"harpseal:idle6",
+			"harpseal:idle7",
+			"harpseal:idle8",
+			"harpseal:idle9",
+			"harpseal:idle10",
+			"harpseal:idle11",
+			"harpseal:idle12",
+			"harpseal:idle13",
+			"harpseal:idle14",
+			"harpseal:idle15",
+			"harpseal:idle16",
+			"harpseal:idle17",
+			"harpseal:idle18",
+			"harpseal:idle19",
+			"harpseal:idle20",
+			"harpseal:idle21"
+		]
+	},
+	"entity.harpseal.harp_seal.baby_idle": {
+		"subtitle": "subtitles.harpseal.harp_seal.baby_idle",
+		"sounds": [
+			"harpseal:baby_idle1",
+			"harpseal:baby_idle2",
+			"harpseal:baby_idle3",
+			"harpseal:baby_idle4",
+			"harpseal:baby_idle5",
+			"harpseal:baby_idle6",
+			"harpseal:baby_idle7",
+			"harpseal:baby_idle8",
+			"harpseal:baby_idle9",
+			"harpseal:baby_idle10",
+			"harpseal:baby_idle11",
+			"harpseal:baby_idle12",
+			"harpseal:baby_idle13",
+			"harpseal:baby_idle14",
+			"harpseal:baby_idle15",
+			"harpseal:baby_idle16",
+			"harpseal:baby_idle17",
+			"harpseal:baby_idle18",
+			"harpseal:baby_idle19",
+			"harpseal:baby_idle20",
+			"harpseal:baby_idle21"
+		]
+	},
+	"entity.harpseal.harp_seal.slap": {
+		"subtitle": "subtitles.harpseal.harp_seal.slap",
+		"sounds": [
+			"harpseal:slap"
+		]
+	},
+	"entity.harpseal.harp_seal.hurt": {
+		"subtitle": "subtitles.harpseal.harp_seal.hurt",
+		"sounds": [
+			"harpseal:hurt1",
+			"harpseal:hurt2",
+			"harpseal:hurt3"
+		]
+	},
+	"entity.harpseal.harp_seal.death": {
+		"subtitle": "subtitles.harpseal.harp_seal.death",
+		"sounds": [
+			"harpseal:death1",
+			"harpseal:death2"
+		]
+	},
+	"entity.harpseal.harp_seal.beg": {
+		"subtitle": "subtitles.harpseal.harp_seal.beg",
+		"sounds": [
+			"harpseal:beg1",
+			"harpseal:beg2",
+			"harpseal:beg3"
+		]
+	},
+	"entity.harpseal.harp_seal.happy": {
+		"subtitle": "subtitles.harpseal.harp_seal.happy",
+		"sounds": [
+			"harpseal:happy1",
+			"harpseal:happy2",
+			"harpseal:happy3"
+		]
+	},
+	"entity.harpseal.harp_seal.hiss": {
+		"subtitle": "subtitles.harpseal.harp_seal.hiss",
+		"sounds": [
+			"harpseal:hiss1",
+			"harpseal:hiss2"
+		]
+	},
+	"entity.harpseal.harp_seal.eat": {
+		"subtitle": "subtitles.harpseal.harp_seal.eat",
+		"sounds": [
+			"harpseal:eat1",
+			"harpseal:eat2"
+		]
+	}
+}
