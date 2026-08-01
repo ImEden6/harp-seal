@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "harpseal:item/harp_seal_pup_bucket"
+	}
+}

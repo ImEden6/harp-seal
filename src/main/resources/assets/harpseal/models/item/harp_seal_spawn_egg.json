@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "harpseal:item/harp_seal_spawn_egg",
+		"layer1": "harpseal:item/harp_seal_spawn_egg_overlay"
+	}
+}
