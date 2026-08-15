@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "harpseal:block/harp_seal_plush_bedlamer"
+		},
+		"facing=east": {
+			"model": "harpseal:block/harp_seal_plush_bedlamer",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "harpseal:block/harp_seal_plush_bedlamer",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "harpseal:block/harp_seal_plush_bedlamer",
+			"y": 270
+		}
+	}
+}

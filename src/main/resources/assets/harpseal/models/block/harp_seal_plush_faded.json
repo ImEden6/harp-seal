@@ -1,0 +1,8 @@
+{
+	"parent": "harpseal:block/harp_seal_plush",
+	"textures": {
+		"particle": "harpseal:block/harp_seal_plush_faded",
+		"fur": "harpseal:block/harp_seal_plush_faded",
+		"face": "harpseal:block/harp_seal_plush_faded_face"
+	}
+}
