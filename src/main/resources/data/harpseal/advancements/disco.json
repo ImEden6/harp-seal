@@ -1,0 +1,26 @@
+{
+	"display": {
+		"icon": {
+			"item": "minecraft:jukebox"
+		},
+		"title": {
+			"translate": "advancements.harpseal.disco.title"
+		},
+		"description": {
+			"translate": "advancements.harpseal.disco.description"
+		},
+		"frame": "challenge",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": true
+	},
+	"criteria": {
+		"disco": {
+			"trigger": "harpseal:seal_event",
+			"conditions": {
+				"event": "disco"
+			}
+		}
+	},
+	"parent": "harpseal:root"
+}

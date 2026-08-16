@@ -1,0 +1,30 @@
+{
+	"display": {
+		"icon": {
+			"item": "harpseal:harp_seal_pup_bucket"
+		},
+		"title": {
+			"translate": "advancements.harpseal.pup_bucket.title"
+		},
+		"description": {
+			"translate": "advancements.harpseal.pup_bucket.description"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"pup_bucket": {
+			"trigger": "minecraft:filled_bucket",
+			"conditions": {
+				"item": {
+					"items": [
+						"harpseal:harp_seal_pup_bucket"
+					]
+				}
+			}
+		}
+	},
+	"parent": "harpseal:root"
+}

@@ -1,0 +1,28 @@
+{
+	"display": {
+		"icon": {
+			"item": "harpseal:harp_seal_spawn_egg"
+		},
+		"title": {
+			"translate": "advancements.harpseal.root.title"
+		},
+		"description": {
+			"translate": "advancements.harpseal.root.description"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false,
+		"background": "minecraft:textures/block/packed_ice.png"
+	},
+	"criteria": {
+		"root": {
+			"trigger": "minecraft:player_interacted_with_entity",
+			"conditions": {
+				"entity": {
+					"type": "harpseal:harp_seal"
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,26 @@
+{
+	"display": {
+		"icon": {
+			"item": "minecraft:salmon"
+		},
+		"title": {
+			"translate": "advancements.harpseal.fish_gift.title"
+		},
+		"description": {
+			"translate": "advancements.harpseal.fish_gift.description"
+		},
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"fish_gift": {
+			"trigger": "harpseal:seal_event",
+			"conditions": {
+				"event": "fish_gift"
+			}
+		}
+	},
+	"parent": "harpseal:befriend"
+}
