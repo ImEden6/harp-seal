@@ -1,9 +1,8 @@
 {
 	"required": true,
 	"package": "com.mervyn.harpseal.mixin",
-	"compatibilityLevel": "JAVA_17",
+	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"SpawnPlacementsInvoker",
 		"PolarBearMixin"
 	],
 	"injectors": {

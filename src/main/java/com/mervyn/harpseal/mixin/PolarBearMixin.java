@@ -2,14 +2,16 @@ package com.mervyn.harpseal.mixin;
 
 import com.mervyn.harpseal.config.HarpSealConfig;
 import com.mervyn.harpseal.entity.HarpSealEntity;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.PolarBear;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -35,27 +37,27 @@ public abstract class PolarBearMixin extends Animal {
 	private void harpseal$huntSeals(CallbackInfo ci) {
 		PolarBear bear = (PolarBear) (Object) this;
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(bear, HarpSealEntity.class, 200, true, false,
-				seal -> HarpSealConfig.get().polarBearsHuntSeals && !bear.isBaby() && !seal.isInvisible()
-						&& bear.level().getGameTime() >= this.harpseal$fullUntil
-						&& bear.level().getEntitiesOfClass(HarpSealEntity.class, seal.getBoundingBox().inflate(16.0)).size() >= HARPSEAL_MIN_GROUP));
+				(seal, level) -> HarpSealConfig.get().polarBearsHuntSeals && !bear.isBaby() && !seal.isInvisible()
+						&& level.getGameTime() >= this.harpseal$fullUntil
+						&& level.getEntitiesOfClass(HarpSealEntity.class, seal.getBoundingBox().inflate(16.0)).size() >= HARPSEAL_MIN_GROUP));
 	}
 
 	@Override
-	public boolean killedEntity(ServerLevel level, LivingEntity victim) {
+	public boolean killedEntity(ServerLevel level, LivingEntity victim, DamageSource source) {
 		if (victim instanceof HarpSealEntity) {
 			this.harpseal$fullUntil = level.getGameTime() + HARPSEAL_FULL_TICKS;
 			this.setTarget(null);
 		}
-		return super.killedEntity(level, victim);
+		return super.killedEntity(level, victim, source);
 	}
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-	private void harpseal$save(CompoundTag tag, CallbackInfo ci) {
-		tag.putLong("HarpSealFullUntil", this.harpseal$fullUntil);
+	private void harpseal$save(ValueOutput output, CallbackInfo ci) {
+		output.putLong("HarpSealFullUntil", this.harpseal$fullUntil);
 	}
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-	private void harpseal$load(CompoundTag tag, CallbackInfo ci) {
-		this.harpseal$fullUntil = tag.getLong("HarpSealFullUntil");
+	private void harpseal$load(ValueInput input, CallbackInfo ci) {
+		this.harpseal$fullUntil = input.getLongOr("HarpSealFullUntil", 0L);
 	}
 }

@@ -1,8 +1,11 @@
 package com.mervyn.harpseal.client.model;
 
 import com.mervyn.harpseal.HarpSeal;
+import com.mervyn.harpseal.client.render.HarpSealRenderState;
 import com.mervyn.harpseal.entity.HarpSealEntity;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.animation.AnimationDefinition;
+import net.minecraft.client.animation.KeyframeAnimation;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -11,31 +14,69 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.animal.Sheep;
-import net.minecraft.world.item.DyeColor;
 
-public class HarpSealModel extends HierarchicalModel<HarpSealEntity> {
+public class HarpSealModel extends EntityModel<HarpSealRenderState> {
    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(HarpSeal.id("harp_seal"), "main");
-   private final ModelPart root;
+   // lines up with HarpSealEntity.animations
+   private static final AnimationDefinition[] DEFINITIONS = {
+         HarpSealAnimations.breathing,
+         HarpSealAnimations.wink,
+         HarpSealAnimations.sniffing,
+         HarpSealAnimations.rotateEyebrow1,
+         HarpSealAnimations.rotateEyebrow2,
+         HarpSealAnimations.moveLeftEyebrow,
+         HarpSealAnimations.moveRightEyebrow,
+         HarpSealAnimations.headLookLeft,
+         HarpSealAnimations.headLookRight,
+         HarpSealAnimations.headLookUp,
+         HarpSealAnimations.makeSound1,
+         HarpSealAnimations.slapSideDefault,
+         HarpSealAnimations.startWalking,
+         HarpSealAnimations.walking,
+         HarpSealAnimations.walkingLoop,
+         HarpSealAnimations.bellySlide,
+         HarpSealAnimations.stopWalking,
+         HarpSealAnimations.danceIntro,
+         HarpSealAnimations.danceLoop,
+         HarpSealAnimations.flipperWave,
+         HarpSealAnimations.worm,
+         HarpSealAnimations.danceIntroToSpin,
+         HarpSealAnimations.danceSpinToIntro,
+         HarpSealAnimations.breakdance,
+         HarpSealAnimations.breakdanceIn,
+         HarpSealAnimations.breakdanceOut,
+         HarpSealAnimations.fromNormalToSleeping,
+         HarpSealAnimations.sleepingLoop,
+         HarpSealAnimations.fromSleepingToNormal,
+         HarpSealAnimations.fromNormalToStanding,
+         HarpSealAnimations.standingLoop,
+         HarpSealAnimations.fromStandingToNormal,
+         HarpSealAnimations.slapSideWhenStanding,
+         HarpSealAnimations.eat,
+         HarpSealAnimations.panting,
+         HarpSealAnimations.bite
+   };
+   public static final int ANIMATION_COUNT = DEFINITIONS.length;
+   private static final int RUNNING = 14;
    private final ModelPart rootz;
    private final ModelPart head;
    private final ModelPart[] cosmetics;
-   // tint for the Rainbow name tag, set per seal in setupAnim
-   private float tintR = 1.0F;
-   private float tintG = 1.0F;
-   private float tintB = 1.0F;
+   private final KeyframeAnimation[] animations = new KeyframeAnimation[ANIMATION_COUNT];
+   private final KeyframeAnimation swimming;
 
    public HarpSealModel(ModelPart root) {
-      this.root = root;
+      super(root);
       this.rootz = root.getChild("rootz");
       this.head = this.rootz.getChild("head");
       this.cosmetics = new ModelPart[HarpSealEntity.COSMETICS.length];
       for (int i = 0; i < this.cosmetics.length; i++) {
          this.cosmetics[i] = this.head.getChild("cosmetic_" + HarpSealEntity.COSMETICS[i]);
       }
+      for (int i = 0; i < ANIMATION_COUNT; i++) {
+         this.animations[i] = DEFINITIONS[i].bake(root);
+      }
+      this.swimming = HarpSealAnimations.swimming.bake(root);
    }
 
    public static LayerDefinition createBodyLayer() {
@@ -205,84 +246,21 @@ public class HarpSealModel extends HierarchicalModel<HarpSealEntity> {
       return LayerDefinition.create(meshdefinition, 128, 128);
    }
 
-   // same color cycle as jeb_ sheep: 25 ticks per dye, blended into the next
-   private void updateTint(HarpSealEntity seal, float ageInTicks) {
-      if (!seal.isRainbow()) {
-         this.tintR = this.tintG = this.tintB = 1.0F;
-         return;
-      }
-      int colors = DyeColor.values().length;
-      float cycle = (ageInTicks + seal.getId()) / 25.0F;
-      int step = Mth.floor(cycle);
-      float blend = cycle - step;
-      float[] from = Sheep.getColorArray(DyeColor.byId(Math.floorMod(step, colors)));
-      float[] to = Sheep.getColorArray(DyeColor.byId(Math.floorMod(step + 1, colors)));
-      this.tintR = Mth.lerp(blend, from[0], to[0]);
-      this.tintG = Mth.lerp(blend, from[1], to[1]);
-      this.tintB = Mth.lerp(blend, from[2], to[2]);
-   }
-
    @Override
-   public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, float red, float green, float blue, float alpha) {
-      super.renderToBuffer(poseStack, buffer, light, overlay, red * this.tintR, green * this.tintG, blue * this.tintB, alpha);
-   }
-
-   @Override
-   public ModelPart root() {
-      return this.root;
-   }
-
-   @Override
-   public void setupAnim(HarpSealEntity seal, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-      this.root().getAllParts().forEach(ModelPart::resetPose);
-      this.updateTint(seal, ageInTicks);
-      String cosmetic = seal.getCosmetic();
+   public void setupAnim(HarpSealRenderState state) {
+      super.setupAnim(state);
       for (int i = 0; i < this.cosmetics.length; i++) {
-         this.cosmetics[i].visible = HarpSealEntity.COSMETICS[i].equals(cosmetic);
+         this.cosmetics[i].visible = HarpSealEntity.COSMETICS[i].equals(state.cosmetic);
       }
-      if (seal.isInWater()) {
-         this.rootz.xRot = headPitch * Mth.DEG_TO_RAD;
-         this.animateWalk(HarpSealAnimations.swimming, limbSwing, limbSwingAmount, seal.isBaby() ? 2.5F : 5.0F, 20.0F);
-      } else if (seal.getRestState() != HarpSealEntity.REST_SLEEPING) {
-         this.head.yRot += netHeadYaw * Mth.DEG_TO_RAD * 0.5F;
-         this.head.xRot += headPitch * Mth.DEG_TO_RAD * 0.5F;
+      if (state.isInWater) {
+         this.rootz.xRot = state.xRot * Mth.DEG_TO_RAD;
+         this.swimming.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, state.isBaby ? 2.5F : 5.0F, 20.0F);
+      } else if (state.restState != HarpSealEntity.REST_SLEEPING) {
+         this.head.yRot += state.yRot * Mth.DEG_TO_RAD * 0.5F;
+         this.head.xRot += state.xRot * Mth.DEG_TO_RAD * 0.5F;
       }
-
-      this.animate(seal.breathing, HarpSealAnimations.breathing, ageInTicks, 1.0F);
-      this.animate(seal.wink, HarpSealAnimations.wink, ageInTicks, 1.0F);
-      this.animate(seal.sniffing, HarpSealAnimations.sniffing, ageInTicks, 1.0F);
-      this.animate(seal.rotateEyebrow1, HarpSealAnimations.rotateEyebrow1, ageInTicks, 1.0F);
-      this.animate(seal.rotateEyebrow2, HarpSealAnimations.rotateEyebrow2, ageInTicks, 1.0F);
-      this.animate(seal.moveLeftEyebrow, HarpSealAnimations.moveLeftEyebrow, ageInTicks, 1.0F);
-      this.animate(seal.moveRightEyebrow, HarpSealAnimations.moveRightEyebrow, ageInTicks, 1.0F);
-      this.animate(seal.headLookLeft, HarpSealAnimations.headLookLeft, ageInTicks, 1.0F);
-      this.animate(seal.headLookRight, HarpSealAnimations.headLookRight, ageInTicks, 1.0F);
-      this.animate(seal.headLookUp, HarpSealAnimations.headLookUp, ageInTicks, 1.0F);
-      this.animate(seal.makeSound, HarpSealAnimations.makeSound1, ageInTicks, 1.0F);
-      this.animate(seal.slap, HarpSealAnimations.slapSideDefault, ageInTicks, 1.0F);
-      this.animate(seal.startWalking, HarpSealAnimations.startWalking, ageInTicks, 1.0F);
-      this.animate(seal.walking, HarpSealAnimations.walking, ageInTicks, 1.0F);
-      this.animate(seal.running, HarpSealAnimations.walkingLoop, ageInTicks, 4.0F);
-      this.animate(seal.sliding, HarpSealAnimations.bellySlide, ageInTicks, 1.0F);
-      this.animate(seal.stopWalking, HarpSealAnimations.stopWalking, ageInTicks, 1.0F);
-      this.animate(seal.danceIntro, HarpSealAnimations.danceIntro, ageInTicks, 1.0F);
-      this.animate(seal.danceLoop, HarpSealAnimations.danceLoop, ageInTicks, 1.0F);
-      this.animate(seal.flipperWave, HarpSealAnimations.flipperWave, ageInTicks, 1.0F);
-      this.animate(seal.worm, HarpSealAnimations.worm, ageInTicks, 1.0F);
-      this.animate(seal.danceIntroToSpin, HarpSealAnimations.danceIntroToSpin, ageInTicks, 1.0F);
-      this.animate(seal.danceSpinToIntro, HarpSealAnimations.danceSpinToIntro, ageInTicks, 1.0F);
-      this.animate(seal.breakdance, HarpSealAnimations.breakdance, ageInTicks, 1.0F);
-      this.animate(seal.breakdanceIn, HarpSealAnimations.breakdanceIn, ageInTicks, 1.0F);
-      this.animate(seal.breakdanceOut, HarpSealAnimations.breakdanceOut, ageInTicks, 1.0F);
-      this.animate(seal.toSleep, HarpSealAnimations.fromNormalToSleeping, ageInTicks, 1.0F);
-      this.animate(seal.sleepLoop, HarpSealAnimations.sleepingLoop, ageInTicks, 1.0F);
-      this.animate(seal.fromSleep, HarpSealAnimations.fromSleepingToNormal, ageInTicks, 1.0F);
-      this.animate(seal.toStand, HarpSealAnimations.fromNormalToStanding, ageInTicks, 1.0F);
-      this.animate(seal.standLoop, HarpSealAnimations.standingLoop, ageInTicks, 1.0F);
-      this.animate(seal.fromStand, HarpSealAnimations.fromStandingToNormal, ageInTicks, 1.0F);
-      this.animate(seal.standSlap, HarpSealAnimations.slapSideWhenStanding, ageInTicks, 1.0F);
-      this.animate(seal.eat, HarpSealAnimations.eat, ageInTicks, 1.0F);
-      this.animate(seal.panting, HarpSealAnimations.panting, ageInTicks, 1.0F);
-      this.animate(seal.bite, HarpSealAnimations.bite, ageInTicks, 1.0F);
+      for (int i = 0; i < ANIMATION_COUNT; i++) {
+         this.animations[i].apply(state.animations[i], state.ageInTicks, i == RUNNING ? 4.0F : 1.0F);
+      }
    }
 }

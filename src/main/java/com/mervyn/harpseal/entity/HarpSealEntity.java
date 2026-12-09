@@ -3,7 +3,14 @@ package com.mervyn.harpseal.entity;
 import com.mervyn.harpseal.HarpSeal;
 import com.mervyn.harpseal.config.HarpSealConfig;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -19,7 +26,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -33,16 +40,16 @@ import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.AbstractFish;
-import net.minecraft.world.entity.animal.Cod;
-import net.minecraft.world.entity.animal.PolarBear;
-import net.minecraft.world.entity.animal.Pufferfish;
+import net.minecraft.world.entity.animal.fish.AbstractFish;
+import net.minecraft.world.entity.animal.fish.Cod;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
+import net.minecraft.world.entity.animal.fish.Pufferfish;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.animal.Salmon;
+import net.minecraft.world.entity.animal.fish.Salmon;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.projectile.Snowball;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.ChestBoat;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.boat.AbstractChestBoat;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
@@ -58,11 +65,10 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
-import net.minecraft.world.entity.animal.Bucketable;
+import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -71,7 +77,7 @@ import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -100,7 +106,6 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	public static final int REST_NONE = 0;
 	public static final int REST_SLEEPING = 1;
 	public static final int REST_STANDING = 2;
-	private static final Ingredient FOOD = Ingredient.of(Items.COD, Items.SALMON, Items.TROPICAL_FISH);
 	private static final byte EVENT_SLAP = 101;
 	private static final byte EVENT_CALL = 102;
 	private static final byte EVENT_EAT = 103;
@@ -113,8 +118,8 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	private static final int SPAWN_CAP = 12;
 	private static final double SPAWN_CAP_RANGE = 48.0;
 	private int porpoiseCooldown;
-	private static final UUID SLIDE_SPEED_ID = UUID.fromString("5b0f3c2e-8a44-4d6e-9f7c-2f1d3a9e6b10");
-	private static final AttributeModifier SLIDE_SPEED = new AttributeModifier(SLIDE_SPEED_ID, "Belly slide", 0.8, AttributeModifier.Operation.MULTIPLY_BASE);
+	private static final Identifier SLIDE_SPEED_ID = HarpSeal.id("belly_slide");
+	private static final AttributeModifier SLIDE_SPEED = new AttributeModifier(SLIDE_SPEED_ID, 0.8, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 	// name tag easter eggs
 	public static final String DISCO_NAME = "disco";
 	public static final String SNOWBALL_NAME = "snowball";
@@ -168,6 +173,12 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	public final AnimationState eat = new AnimationState();
 	public final AnimationState panting = new AnimationState();
 	public final AnimationState bite = new AnimationState();
+
+	// every animation the model can play, in the order HarpSealModel lists them
+	public final AnimationState[] animations = {breathing, wink, sniffing, rotateEyebrow1, rotateEyebrow2, moveLeftEyebrow, moveRightEyebrow,
+			headLookLeft, headLookRight, headLookUp, makeSound, slap, startWalking, walking, running, sliding, stopWalking,
+			danceIntro, danceLoop, flipperWave, worm, danceIntroToSpin, danceSpinToIntro, breakdance, breakdanceIn, breakdanceOut,
+			toSleep, sleepLoop, fromSleep, toStand, standLoop, fromStand, standSlap, eat, panting, bite};
 
 	private final AnimationState[] danceMoves = {danceIntro, flipperWave, danceIntroToSpin, danceLoop, worm, danceSpinToIntro, breakdanceIn, breakdance, breakdanceOut};
 	// a beat of 0 marks a one-off blend that plays once from its start
@@ -243,26 +254,26 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 
 	public HarpSealEntity(EntityType<? extends HarpSealEntity> type, Level level) {
 		super(type, level);
-		this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
+		this.setPathfindingMalus(PathType.WATER, 0.0F);
 		this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.1F, 0.5F, false);
 		this.lookControl = new SmoothSwimmingLookControl(this, 20);
-		this.setMaxUpStep(1.0F);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
 		return Animal.createMobAttributes()
 				.add(Attributes.MAX_HEALTH, HarpSealConfig.get().maxHealth)
 				.add(Attributes.MOVEMENT_SPEED, HarpSealConfig.get().movementSpeed)
-				.add(Attributes.ATTACK_DAMAGE, 2.0);
+				.add(Attributes.ATTACK_DAMAGE, 2.0)
+				.add(Attributes.STEP_HEIGHT, 1.0);
 	}
 
-	public static boolean checkSpawnRules(EntityType<HarpSealEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
+	public static boolean checkSpawnRules(EntityType<HarpSealEntity> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
 		BlockState below = level.getBlockState(pos.below());
 		boolean icy = isHaulOutSurface(below) || level.getBlockState(pos).is(Blocks.SNOW);
 		if (!icy || level.getRawBrightness(pos, 0) <= 8) {
 			return false;
 		}
-		if (reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION) {
+		if (reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION) {
 			// herds prefer ice floes; shore spawns are rarer
 			boolean floe = below.is(Blocks.ICE) || below.is(Blocks.PACKED_ICE) || below.is(Blocks.BLUE_ICE);
 			if (!floe && random.nextInt(3) != 0) {
@@ -302,7 +313,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 		this.goalSelector.addGoal(1, new RestGoal());
 		this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.3, true));
 		this.goalSelector.addGoal(1, new BreedGoal(this, 1.0));
-		this.goalSelector.addGoal(2, new TemptGoal(this, 1.1, FOOD, false));
+		this.goalSelector.addGoal(2, new TemptGoal(this, 1.1, this::isFood, false));
 		this.goalSelector.addGoal(2, new GoToOwnerBedGoal());
 		this.goalSelector.addGoal(3, new FollowOwnerGoal());
 		this.goalSelector.addGoal(3, new HaulOutGoal());
@@ -316,7 +327,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 		this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 		// adults hunt wild fish in the water when hungry (never pufferfish or fish released from a bucket)
 		this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, AbstractFish.class, 20, true, false,
-				fish -> HarpSealConfig.get().huntFish && !(fish instanceof Pufferfish) && !((AbstractFish) fish).fromBucket() && fish.isInWater() && this.huntCooldown <= 0 && !this.isBaby() && !this.isResting()));
+				(fish, level) -> HarpSealConfig.get().huntFish && !(fish instanceof Pufferfish) && !((AbstractFish) fish).fromBucket() && fish.isInWater() && this.huntCooldown <= 0 && !this.isBaby() && !this.isResting()));
 	}
 
 	// a befriended seal is tamed: the player who won its trust is its owner
@@ -325,15 +336,15 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	}
 
 	@Override
-	public boolean doHurtTarget(Entity target) {
+	public boolean doHurtTarget(ServerLevel level, Entity target) {
 		// fish are swallowed whole, so they leave no drops of their own
-		if (target instanceof AbstractFish fish && fish.isAlive() && this.level() instanceof ServerLevel level) {
+		if (target instanceof AbstractFish fish && fish.isAlive()) {
 			this.level().broadcastEntityEvent(this, EVENT_BITE);
 			fish.discard();
 			this.onCatch(level, fish);
 			return true;
 		}
-		boolean hit = super.doHurtTarget(target);
+		boolean hit = super.doHurtTarget(level, target);
 		if (hit) {
 			this.level().broadcastEntityEvent(this, EVENT_BITE);
 		}
@@ -354,7 +365,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 			gift.setPickUpDelay(10);
 			level.addFreshEntity(gift);
 			if (friend instanceof ServerPlayer serverPlayer) {
-				HarpSeal.SEAL_EVENT.trigger(serverPlayer, "fish_gift");
+				HarpSeal.SEAL_EVENT.get().trigger(serverPlayer, "fish_gift");
 			}
 			this.level().broadcastEntityEvent(this, EVENT_PET);
 		}
@@ -377,7 +388,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 
 	@Override
 	public void travel(Vec3 input) {
-		if (this.isControlledByLocalInstance() && this.isInWater()) {
+		if (this.isLocalInstanceAuthoritative() && this.isInWater()) {
 			this.moveRelative(this.getSpeed(), input);
 			this.move(MoverType.SELF, this.getDeltaMovement());
 			this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
@@ -387,13 +398,13 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	}
 
 	@Override
-	protected void defineSynchedData() {
-		super.defineSynchedData();
-		this.entityData.define(VARIANT, 0);
-		this.entityData.define(REST_STATE, REST_NONE);
-		this.entityData.define(FROM_BUCKET, false);
-		this.entityData.define(PUP_STAGE, STAGE_WHITECOAT);
-		this.entityData.define(DANCING, false);
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(VARIANT, 0);
+		builder.define(REST_STATE, REST_NONE);
+		builder.define(FROM_BUCKET, false);
+		builder.define(PUP_STAGE, STAGE_WHITECOAT);
+		builder.define(DANCING, false);
 	}
 
 	public int getVariant() {
@@ -433,8 +444,8 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	}
 
 	@Override
-	protected void customServerAiStep() {
-		super.customServerAiStep();
+	protected void customServerAiStep(ServerLevel level) {
+		super.customServerAiStep(level);
 		if ((this.tickCount + this.getId()) % 20 == 0) {
 			this.jukeboxNearbyOnServer = this.findPlayingJukebox();
 		}
@@ -445,7 +456,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 		if ((this.tickCount + this.getId()) % 80 == 0 && !this.isResting() && this.random.nextBoolean()) {
 			Player player = this.level().getNearestPlayer(this, 6.0);
 			if (player != null && (this.isFood(player.getMainHandItem()) || this.isFood(player.getOffhandItem()))) {
-				this.playSound(HarpSeal.BEG_SOUND, 1.0F, this.isBaby() ? 1.4F : this.getVoicePitch());
+				this.playSound(HarpSeal.BEG_SOUND.get(), 1.0F, this.isBaby() ? 1.4F : this.getVoicePitch());
 			}
 		}
 		if (this.isBaby() && (this.tickCount + this.getId()) % 20 == 0) {
@@ -469,12 +480,12 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 		boolean ownerNearby = owner == null || this.distanceToSqr(owner) < 12.0 * 12.0;
 		boolean canRest = this.onGround() && !this.isInWater() && !this.isPartying() && !this.isInLove() && this.getTarget() == null && ownerNearby;
 		if (this.isResting()) {
-			boolean daybreak = this.getRestState() == REST_SLEEPING && this.level().isDay() && this.random.nextInt(400) == 0;
+			boolean daybreak = this.getRestState() == REST_SLEEPING && this.level().isBrightOutside() && this.random.nextInt(400) == 0;
 			if (--this.restTimer <= 0 || !canRest || daybreak) {
 				this.setRestState(REST_NONE, 0);
 			}
 		} else if (canRest && this.getNavigation().isDone()) {
-			int sleepChance = this.level().isNight() ? 300 : 6000;
+			int sleepChance = this.level().isDarkOutside() ? 300 : 6000;
 			if (this.random.nextInt(this.isHauledOut() ? sleepChance : sleepChance * 5) == 0) {
 				this.setRestState(REST_SLEEPING, 1200 + this.random.nextInt(3600));
 			} else if (!this.isBaby() && this.random.nextInt(1500) == 0) {
@@ -487,7 +498,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 		if (this.snowballTarget == null) {
 			// Santa seals on snowy ground sometimes start a snowball fight with a nearby player
 			if ("santa".equals(this.getCosmetic()) && !this.isResting() && this.random.nextInt(1200) == 0
-					&& this.level().getBiome(this.blockPosition()).value().coldEnoughToSnow(this.blockPosition())) {
+					&& this.level().getBiome(this.blockPosition()).value().coldEnoughToSnow(this.blockPosition(), this.level().getSeaLevel())) {
 				Player player = this.level().getNearestPlayer(this, 10.0);
 				if (player != null && !player.isSpectator() && !player.isCreative()) {
 					this.snowballTarget = player.getUUID();
@@ -508,7 +519,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 			return;
 		}
 		// flick a snowball back, like a snow golem
-		Snowball snowball = new Snowball(this.level(), this);
+		Snowball snowball = new Snowball(this.level(), this, new ItemStack(Items.SNOWBALL));
 		double dx = target.getX() - this.getX();
 		double dy = target.getY(0.33) - snowball.getY();
 		double dz = target.getZ() - this.getZ();
@@ -527,14 +538,14 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 		}
 		LivingEntity owner = this.getOwner();
 		Entity ownerBoat = owner == null ? null : owner.getVehicle();
-		if (this.getVehicle() instanceof Boat myBoat) {
+		if (this.getVehicle() instanceof AbstractBoat myBoat) {
 			if (ownerBoat != myBoat) {
 				this.stopRiding();
 			}
 			return;
 		}
-		if (ownerBoat instanceof Boat boat && !this.isOrderedToSit() && this.distanceToSqr(boat) < 5.0 * 5.0
-				&& boat.getPassengers().size() < (boat instanceof ChestBoat ? 1 : 2)) {
+		if (ownerBoat instanceof AbstractBoat boat && !this.isOrderedToSit() && this.distanceToSqr(boat) < 5.0 * 5.0
+				&& boat.getPassengers().size() < (boat instanceof AbstractChestBoat ? 1 : 2)) {
 			this.setRestState(REST_NONE, 0);
 			this.startRiding(boat);
 		}
@@ -574,21 +585,21 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	// a plush that looks like this seal
 	private Item plushForCoat() {
 		if (this.isSnowball() || (this.isBaby() && this.getPupStage() == STAGE_WHITECOAT)) {
-			return HarpSeal.HARP_SEAL_PLUSH_ITEM;
+			return HarpSeal.HARP_SEAL_PLUSH_ITEM.get();
 		}
 		if (this.isBaby()) {
-			return HarpSeal.PLUSH_VARIANT_ITEMS[this.getPupStage() == STAGE_MOLTING ? 4 : 2];
+			return HarpSeal.PLUSH_VARIANT_ITEMS[this.getPupStage() == STAGE_MOLTING ? 4 : 2].get();
 		}
-		return HarpSeal.PLUSH_VARIANT_ITEMS[this.getVariant()];
+		return HarpSeal.PLUSH_VARIANT_ITEMS[this.getVariant()].get();
 	}
 
 	// like a cat, sometimes leaves a present by the bed in the morning
 	private void leaveMorningGift() {
 		// at most once a day, and only if the owner slept until morning (no bed hopping for fish)
-		if (!(this.level() instanceof ServerLevel level) || !level.isDay()) {
+		if (!(this.level() instanceof ServerLevel level) || !level.isBrightOutside()) {
 			return;
 		}
-		long day = level.getDayTime() / 24000L;
+		long day = level.getDefaultClockTime() / 24000L;
 		if (day == this.lastGiftDay) {
 			return;
 		}
@@ -603,10 +614,10 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	}
 
 	@Override
-	public boolean hurt(DamageSource source, float amount) {
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		// a snowball from a player starts a playful fight instead of counting as an attack
 		if (source.getDirectEntity() instanceof Snowball) {
-			if (source.getEntity() instanceof Player player && !player.isSpectator() && !this.level().isClientSide() && !this.isOrderedToSit()) {
+			if (source.getEntity() instanceof Player player && !player.isSpectator() && !this.isOrderedToSit()) {
 				if (this.isResting()) {
 					this.setRestState(REST_NONE, 0);
 				}
@@ -618,8 +629,8 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 			}
 			return false;
 		}
-		boolean hurt = super.hurt(source, amount);
-		if (hurt && !this.level().isClientSide()) {
+		boolean hurt = super.hurtServer(level, source, amount);
+		if (hurt) {
 			if (this.isResting()) {
 				this.setRestState(REST_NONE, 0);
 			}
@@ -627,7 +638,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 			this.setOrderedToSit(false);
 			if (source.getEntity() instanceof Player && this.isAlive()) {
 				this.level().broadcastEntityEvent(this, EVENT_BITE);
-				this.playSound(HarpSeal.HISS_SOUND, 1.0F, this.getVoicePitch());
+				this.playSound(HarpSeal.HISS_SOUND.get(), 1.0F, this.getVoicePitch());
 			}
 			this.pantAt = this.tickCount + PANT_DELAY_TICKS;
 		}
@@ -637,9 +648,9 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack tag = player.getItemInHand(hand);
-		if (tag.is(Items.NAME_TAG) && tag.hasCustomHoverName() && nameWords(tag.getHoverName().getString()).contains(DISCO_NAME)
+		if (tag.is(Items.NAME_TAG) && tag.has(DataComponents.CUSTOM_NAME) && nameWords(tag.getHoverName().getString()).contains(DISCO_NAME)
 				&& player instanceof ServerPlayer serverPlayer) {
-			HarpSeal.SEAL_EVENT.trigger(serverPlayer, "disco");
+			HarpSeal.SEAL_EVENT.get().trigger(serverPlayer, "disco");
 		}
 		if (this.isBaby()) {
 			Optional<InteractionResult> bucketed = Bucketable.bucketMobPickup(player, hand, this);
@@ -656,7 +667,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 				this.setTarget(null);
 				this.setRestState(sit && this.onGround() ? REST_STANDING : REST_NONE, Integer.MAX_VALUE);
 			}
-			return InteractionResult.sidedSuccess(this.level().isClientSide());
+			return InteractionResult.SUCCESS;
 		}
 		if (player.getItemInHand(hand).isEmpty() && !player.isSecondaryUseActive()) {
 			if (!this.level().isClientSide()) {
@@ -664,9 +675,9 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 					this.setRestState(REST_NONE, 0);
 				}
 				this.level().broadcastEntityEvent(this, EVENT_PET);
-				this.playSound(HarpSeal.HAPPY_SOUND, 1.0F, this.isBaby() ? 1.4F : 1.0F);
+				this.playSound(HarpSeal.HAPPY_SOUND.get(), 1.0F, this.isBaby() ? 1.4F : 1.0F);
 			}
-			return InteractionResult.sidedSuccess(this.level().isClientSide());
+			return InteractionResult.SUCCESS;
 		}
 		ItemStack held = player.getItemInHand(hand);
 		boolean food = this.isFood(held);
@@ -674,19 +685,19 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 		// and a seal that already trusts someone only uses fish for breeding
 		if (food && !this.isBaby() && !this.isTame()) {
 			boolean breeds = this.getAge() == 0 && this.canFallInLove();
-			InteractionResult result = breeds ? super.mobInteract(player, hand) : InteractionResult.sidedSuccess(this.level().isClientSide());
+			InteractionResult result = breeds ? super.mobInteract(player, hand) : InteractionResult.SUCCESS;
 			if (!this.level().isClientSide()) {
 				if (!breeds && !player.getAbilities().instabuild) {
 					held.shrink(1);
 				}
 				this.level().broadcastEntityEvent(this, EVENT_EAT);
-				this.playSound(HarpSeal.EAT_SOUND, 1.0F, this.getVoicePitch());
+				this.playSound(HarpSeal.EAT_SOUND.get(), 1.0F, this.getVoicePitch());
 				this.trustProgress++;
 				if (this.trustProgress >= HarpSealConfig.get().tameFeedings && this.random.nextInt(HarpSealConfig.get().tameChance) == 0) {
 					this.tame(player);
 					this.setOrderedToSit(false);
 					if (player instanceof ServerPlayer serverPlayer) {
-						HarpSeal.SEAL_EVENT.trigger(serverPlayer, "befriend");
+						HarpSeal.SEAL_EVENT.get().trigger(serverPlayer, "befriend");
 					}
 					this.trustProgress = 0;
 					this.level().broadcastEntityEvent(this, EVENT_TRUST);
@@ -699,7 +710,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 		InteractionResult result = super.mobInteract(player, hand);
 		if (food && result.consumesAction() && !this.level().isClientSide()) {
 			this.level().broadcastEntityEvent(this, EVENT_EAT);
-			this.playSound(HarpSeal.EAT_SOUND, 1.0F, this.getVoicePitch());
+			this.playSound(HarpSeal.EAT_SOUND.get(), 1.0F, this.getVoicePitch());
 		}
 		return result;
 	}
@@ -717,23 +728,22 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	@Override
 	public void saveToBucketTag(ItemStack stack) {
 		Bucketable.saveDefaultDataToBucketTag(this, stack);
-		CompoundTag tag = stack.getOrCreateTag();
-		tag.putInt("Variant", this.getVariant());
-		tag.putInt("Age", this.getAge());
+		CustomData.update(DataComponents.BUCKET_ENTITY_DATA, stack, tag -> {
+			tag.putInt("Variant", this.getVariant());
+			tag.putInt("Age", this.getAge());
+		});
 	}
 
 	@Override
 	public void loadFromBucketTag(CompoundTag tag) {
 		Bucketable.loadDefaultDataFromBucketTag(this, tag);
-		if (tag.contains("Variant")) {
-			this.setVariant(tag.getInt("Variant"));
-		}
-		this.setAge(tag.contains("Age") ? tag.getInt("Age") : -24000);
+		tag.getInt("Variant").ifPresent(this::setVariant);
+		this.setAge(tag.getIntOr("Age", -24000));
 	}
 
 	@Override
 	public ItemStack getBucketItemStack() {
-		return new ItemStack(HarpSeal.HARP_SEAL_PUP_BUCKET);
+		return new ItemStack(HarpSeal.HARP_SEAL_PUP_BUCKET.get());
 	}
 
 	@Override
@@ -752,55 +762,55 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	}
 
 	@Override
-	public void addAdditionalSaveData(CompoundTag tag) {
-		super.addAdditionalSaveData(tag);
-		tag.putBoolean("FromBucket", this.fromBucket());
-		tag.putInt("TrustProgress", this.trustProgress);
-		tag.putInt("HuntCooldown", this.huntCooldown);
-		tag.putLong("LastGiftDay", this.lastGiftDay);
-		if (this.mother != null) {
-			tag.putUUID("Mother", this.mother);
-		}
-		tag.putInt("Variant", this.getVariant());
+	protected void addAdditionalSaveData(ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		output.putBoolean("FromBucket", this.fromBucket());
+		output.putInt("TrustProgress", this.trustProgress);
+		output.putInt("HuntCooldown", this.huntCooldown);
+		output.putLong("LastGiftDay", this.lastGiftDay);
+		output.storeNullable("Mother", UUIDUtil.CODEC, this.mother);
+		output.putInt("Variant", this.getVariant());
 	}
 
 	@Override
-	public void readAdditionalSaveData(CompoundTag tag) {
-		super.readAdditionalSaveData(tag);
-		this.setVariant(tag.getInt("Variant"));
-		this.setFromBucket(tag.getBoolean("FromBucket"));
+	protected void readAdditionalSaveData(ValueInput input) {
+		super.readAdditionalSaveData(input);
+		this.setVariant(input.getIntOr("Variant", 0));
+		this.setFromBucket(input.getBooleanOr("FromBucket", false));
 		// seals befriended before taming existed stored their friend as "Trusted"
-		if (tag.hasUUID("Trusted") && !this.isTame()) {
-			this.setOwnerUUID(tag.getUUID("Trusted"));
-			this.setTame(true);
+		if (!this.isTame()) {
+			input.read("Trusted", UUIDUtil.CODEC).ifPresent(uuid -> {
+				this.setOwnerReference(EntityReference.of(uuid));
+				this.setTame(true, false);
+			});
 		}
-		this.trustProgress = tag.getInt("TrustProgress");
-		this.huntCooldown = tag.getInt("HuntCooldown");
-		this.lastGiftDay = tag.contains("LastGiftDay") ? tag.getLong("LastGiftDay") : -1;
-		this.mother = tag.hasUUID("Mother") ? tag.getUUID("Mother") : null;
+		this.trustProgress = input.getIntOr("TrustProgress", 0);
+		this.huntCooldown = input.getIntOr("HuntCooldown", 0);
+		this.lastGiftDay = input.getLongOr("LastGiftDay", -1L);
+		this.mother = input.read("Mother", UUIDUtil.CODEC).orElse(null);
 	}
 
 	@Override
-	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData data) {
 		this.setVariant(this.random.nextInt(ADULT_VARIANTS));
-		return super.finalizeSpawn(level, difficulty, reason, data, tag);
+		return super.finalizeSpawn(level, difficulty, reason, data);
 	}
 
 	@Override
 	public boolean isFood(ItemStack stack) {
-		return FOOD.test(stack);
+		return stack.is(Items.COD) || stack.is(Items.SALMON) || stack.is(Items.TROPICAL_FISH);
 	}
 
 	@Nullable
 	@Override
 	public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-		HarpSealEntity baby = HarpSeal.HARP_SEAL.create(level);
+		HarpSealEntity baby = HarpSeal.HARP_SEAL.get().create(level, EntitySpawnReason.BREEDING);
 		if (baby != null) {
 			baby.setVariant(this.random.nextBoolean() ? this.getVariant() : ((HarpSealEntity) partner).getVariant());
 			baby.mother = this.getUUID();
 			if (this.isTame()) {
-				baby.setOwnerUUID(this.getOwnerUUID());
-				baby.setTame(true);
+				baby.setOwnerReference(this.getOwnerReference());
+				baby.setTame(true, false);
 			}
 		}
 		return baby;
@@ -914,7 +924,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 					continue;
 				}
 				for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
-					if (blockEntity instanceof JukeboxBlockEntity jukebox && jukebox.isRecordPlaying()
+					if (blockEntity instanceof JukeboxBlockEntity jukebox && jukebox.getSongPlayer().isPlaying()
 							&& Math.abs(jukebox.getBlockPos().getY() - origin.getY()) <= 3
 							&& jukebox.getBlockPos().distSqr(origin) <= rangeSqr + 9) {
 						return true;
@@ -1016,7 +1026,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 			this.tickAnimations();
 		} else if (HarpSealConfig.get().slapping && !this.isBaby() && this.getRestState() != REST_SLEEPING && this.onGround() && !this.isInWater() && this.random.nextInt(this.getRestState() == REST_STANDING && !this.isOrderedToSit() ? 200 : 900) == 0) {
 			this.level().broadcastEntityEvent(this, EVENT_SLAP);
-			this.playSound(HarpSeal.SLAP_SOUND, 1.0F, 1.0F);
+			this.playSound(HarpSeal.SLAP_SOUND.get(), 1.0F, 1.0F);
 		}
 	}
 
@@ -1232,19 +1242,19 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 		if (this.getRestState() == REST_SLEEPING) {
 			return null;
 		}
-		return this.isBaby() ? HarpSeal.BABY_IDLE_SOUND : HarpSeal.IDLE_SOUND;
+		return this.isBaby() ? HarpSeal.BABY_IDLE_SOUND.get() : HarpSeal.IDLE_SOUND.get();
 	}
 
 	@Nullable
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return HarpSeal.HURT_SOUND;
+		return HarpSeal.HURT_SOUND.get();
 	}
 
 	@Nullable
 	@Override
 	protected SoundEvent getDeathSound() {
-		return HarpSeal.DEATH_SOUND;
+		return HarpSeal.DEATH_SOUND.get();
 	}
 
 	@Override
@@ -1295,7 +1305,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 		@Override
 		public boolean canUse() {
 			HarpSealEntity seal = HarpSealEntity.this;
-			if (!seal.level().isNight() || seal.isResting() || seal.isHauledOut() || seal.getTarget() != null || seal.random.nextInt(60) != 0) {
+			if (!seal.level().isDarkOutside() || seal.isResting() || seal.isHauledOut() || seal.getTarget() != null || seal.random.nextInt(60) != 0) {
 				return false;
 			}
 			this.spot = this.findSpot();
@@ -1475,7 +1485,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 			if (HarpSealEntity.this.isResting()) {
 				HarpSealEntity.this.setRestState(REST_NONE, 0);
 			}
-			HarpSealEntity.this.playSound(HarpSeal.HISS_SOUND, 1.0F, HarpSealEntity.this.getVoicePitch());
+			HarpSealEntity.this.playSound(HarpSeal.HISS_SOUND.get(), 1.0F, HarpSealEntity.this.getVoicePitch());
 			HarpSealEntity.this.getNavigation().moveTo(this.water.getX() + 0.5, this.water.getY(), this.water.getZ() + 0.5, 1.6);
 		}
 
@@ -1635,12 +1645,12 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 					if (away != null) {
 						pup.getNavigation().moveTo(away.x, away.y, away.z, 1.4);
 					}
-					seal.playSound(HarpSeal.BABY_IDLE_SOUND, 0.6F, 1.5F);
+					seal.playSound(HarpSeal.BABY_IDLE_SOUND.get(), 0.6F, 1.5F);
 				} else {
 					// nudge the item across the ground
 					Vec3 push = this.toy.position().subtract(seal.position()).multiply(1.0, 0.0, 1.0).normalize().scale(0.3);
 					this.toy.setDeltaMovement(push.x, 0.2, push.z);
-					seal.playSound(HarpSeal.HAPPY_SOUND, 0.5F, 1.5F);
+					seal.playSound(HarpSeal.HAPPY_SOUND.get(), 0.5F, 1.5F);
 				}
 				this.repath = 10;
 				return;
