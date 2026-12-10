@@ -1,24 +1,24 @@
 {
 	"display": {
 		"icon": {
-			"item": "minecraft:cod"
+			"id": "minecraft:jukebox"
 		},
 		"title": {
-			"translate": "advancements.harpseal.befriend.title"
+			"translate": "advancements.harpseal.disco.title"
 		},
 		"description": {
-			"translate": "advancements.harpseal.befriend.description"
+			"translate": "advancements.harpseal.disco.description"
 		},
-		"frame": "task",
+		"frame": "challenge",
 		"show_toast": true,
 		"announce_to_chat": true,
-		"hidden": false
+		"hidden": true
 	},
 	"criteria": {
-		"befriend": {
+		"disco": {
 			"trigger": "harpseal:seal_event",
 			"conditions": {
-				"event": "befriend"
+				"event": "disco"
 			}
 		}
 	},

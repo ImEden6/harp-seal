@@ -1,0 +1,16 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "harpseal:item/harp_seal_spawn_egg",
+		"tints": [
+			{
+				"type": "minecraft:constant",
+				"value": -1644833
+			},
+			{
+				"type": "minecraft:constant",
+				"value": -13948111
+			}
+		]
+	}
+}

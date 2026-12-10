@@ -1,7 +1,7 @@
 {
 	"display": {
 		"icon": {
-			"item": "harpseal:harp_seal_pup_bucket"
+			"id": "harpseal:harp_seal_pup_bucket"
 		},
 		"title": {
 			"translate": "advancements.harpseal.pup_bucket.title"

@@ -1,0 +1,10 @@
+{
+	"type": "harpseal:seal_spawns",
+	"biomes": [
+		"minecraft:frozen_ocean",
+		"minecraft:deep_frozen_ocean",
+		"minecraft:frozen_river",
+		"minecraft:snowy_beach",
+		"minecraft:ice_spikes"
+	]
+}

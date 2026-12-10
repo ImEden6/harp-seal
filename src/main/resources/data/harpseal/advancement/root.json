@@ -1,7 +1,7 @@
 {
 	"display": {
 		"icon": {
-			"item": "harpseal:harp_seal_spawn_egg"
+			"id": "harpseal:harp_seal_spawn_egg"
 		},
 		"title": {
 			"translate": "advancements.harpseal.root.title"
@@ -13,7 +13,7 @@
 		"show_toast": true,
 		"announce_to_chat": true,
 		"hidden": false,
-		"background": "minecraft:textures/block/packed_ice.png"
+		"background": "minecraft:block/packed_ice"
 	},
 	"criteria": {
 		"root": {
