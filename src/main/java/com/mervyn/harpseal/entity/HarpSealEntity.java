@@ -260,7 +260,7 @@ public class HarpSealEntity extends TamableAnimal implements Bucketable {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
-		return Animal.createMobAttributes()
+		return Animal.createAnimalAttributes()
 				.add(Attributes.MAX_HEALTH, HarpSealConfig.get().maxHealth)
 				.add(Attributes.MOVEMENT_SPEED, HarpSealConfig.get().movementSpeed)
 				.add(Attributes.ATTACK_DAMAGE, 2.0)
