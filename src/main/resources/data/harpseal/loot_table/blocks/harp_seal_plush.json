@@ -9,11 +9,10 @@
 					"name": "harpseal:harp_seal_plush"
 				}
 			],
-			"conditions": [
-				{
-					"condition": "minecraft:survives_explosion"
-				}
-			]
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			}
 		}
-	]
+	],
+	"random_sequence": "harpseal:blocks/harp_seal_plush"
 }
