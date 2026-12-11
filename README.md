@@ -1,8 +1,10 @@
 # Harp Seal
 
-A Fabric mod for Minecraft 1.20.1 that adds harp seals to the frozen north: they haul out on ice floes, hunt fish, raise fluffy whitecoat pups, can be tamed, and dance whenever a jukebox plays.
+A NeoForge mod for Minecraft 26.4 that adds harp seals to the frozen north: they haul out on ice floes, hunt fish, raise fluffy whitecoat pups, can be tamed, and dance whenever a jukebox plays.
 
-Requires [Fabric Loader](https://fabricmc.net/) and [Fabric API](https://modrinth.com/mod/fabric-api).
+Requires [NeoForge](https://neoforged.net/) 26.4.
+
+Inspired by [Animal Garden: Harp Seal](https://www.curseforge.com/minecraft/mc-mods/animal-garden-harp-seal) by aquarius_playz. Everything here is my own work though, no assets or code from it.
 
 ## Where to find them
 
