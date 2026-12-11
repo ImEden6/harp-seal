@@ -13,8 +13,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 // a small decorative seal that faces the player who placed it
 public class HarpSealPlushBlock extends HorizontalDirectionalBlock {
-	private static final VoxelShape SHAPE_NS = Block.box(2.5, 0.0, 0.5, 13.5, 6.5, 15.5);
-	private static final VoxelShape SHAPE_EW = Block.box(0.5, 0.0, 2.5, 15.5, 6.5, 13.5);
+	private static final VoxelShape SHAPE_NS = Block.box(2.0, 0.0, 0.0, 14.0, 6.0, 16.0);
+	private static final VoxelShape SHAPE_EW = Block.box(0.0, 0.0, 2.0, 16.0, 6.0, 14.0);
 
 	public HarpSealPlushBlock(Properties properties) {
 		super(properties);
