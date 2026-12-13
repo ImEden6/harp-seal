@@ -4,11 +4,11 @@ The code, meaning everything outside src/main/resources/assets/ except the
 entity model files below, is under the MIT License below.
 
 The assets, meaning everything under src/main/resources/assets/ (textures,
-models, sounds, lang files) and the entity model and animations in
-src/main/java/com/mervyn/harpseal/client/model/HarpSealModel.java and
-HarpSealAnimations.java, are All Rights Reserved. Don't redistribute or reuse
-them outside this mod without permission. Resource packs that override them are
-fine, and so are modpacks that include the unmodified mod.
+models, animations, sounds, lang files) and the entity model in
+src/main/java/com/mervyn/harpseal/client/model/HarpSealModel.java, are All
+Rights Reserved. Don't redistribute or reuse them outside this mod without
+permission. Resource packs that override them are fine, and so are modpacks that
+include the unmodified mod.
 
 MIT License
 

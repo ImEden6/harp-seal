@@ -1,0 +1,108 @@
+{
+  "length": 0.75,
+  "loop": true,
+  "animations": [
+    {
+      "bone": "rb1part1",
+      "target": "minecraft:rotation",
+      "keyframes": [
+        {"timestamp": 0.0, "target": [-12.5, 0.0, 0.0], "interpolation": "minecraft:linear"},
+        {"timestamp": 0.75, "target": [-12.5, 0.0, 0.0], "interpolation": "minecraft:linear"}
+      ]
+    },
+    {
+      "bone": "rb1part1",
+      "target": "minecraft:position",
+      "keyframes": [
+        {"timestamp": 0.0, "target": [0.0, 1.0, 0.0], "interpolation": "minecraft:linear"},
+        {"timestamp": 0.75, "target": [0.0, 1.0, 0.0], "interpolation": "minecraft:linear"}
+      ]
+    },
+    {
+      "bone": "head",
+      "target": "minecraft:position",
+      "keyframes": [
+        {"timestamp": 0.0, "target": [0.0, 3.0, 1.0], "interpolation": "minecraft:linear"},
+        {"timestamp": 0.75, "target": [0.0, 3.0, 1.0], "interpolation": "minecraft:linear"}
+      ]
+    },
+    {
+      "bone": "head",
+      "target": "minecraft:rotation",
+      "keyframes": [
+        {"timestamp": 0.0, "target": [-10.0, 0.0, -10.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.1875, "target": [-10.0, 0.0, 0.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.375, "target": [-10.0, 0.0, -10.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.5625, "target": [-10.0, 0.0, -20.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.75, "target": [-10.0, 0.0, -10.0], "interpolation": "minecraft:catmullrom"}
+      ]
+    },
+    {
+      "bone": "leftFrontLeg",
+      "target": "minecraft:position",
+      "keyframes": [
+        {"timestamp": 0.0, "target": [0.0, 0.75, -1.5], "interpolation": "minecraft:linear"},
+        {"timestamp": 0.75, "target": [0.0, 0.75, -1.5], "interpolation": "minecraft:linear"}
+      ]
+    },
+    {
+      "bone": "rightFrontLeg",
+      "target": "minecraft:position",
+      "keyframes": [
+        {"timestamp": 0.0, "target": [0.0, 0.75, -1.5], "interpolation": "minecraft:linear"},
+        {"timestamp": 0.75, "target": [0.0, 0.75, -1.5], "interpolation": "minecraft:linear"}
+      ]
+    },
+    {
+      "bone": "leftFrontLeg",
+      "target": "minecraft:rotation",
+      "keyframes": [
+        {"timestamp": 0.0, "target": [-80.0, -12.5, -4.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.1875, "target": [-140.0, -12.5, 31.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.375, "target": [-80.0, -12.5, -4.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.5625, "target": [-140.0, -12.5, -39.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.75, "target": [-80.0, -12.5, -4.0], "interpolation": "minecraft:catmullrom"}
+      ]
+    },
+    {
+      "bone": "rightFrontLeg",
+      "target": "minecraft:rotation",
+      "keyframes": [
+        {"timestamp": 0.0, "target": [-80.0, 12.5, 4.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.1875, "target": [-140.0, 12.5, 39.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.375, "target": [-80.0, 12.5, 4.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.5625, "target": [-140.0, 12.5, -31.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.75, "target": [-80.0, 12.5, 4.0], "interpolation": "minecraft:catmullrom"}
+      ]
+    },
+    {
+      "bone": "tail",
+      "target": "minecraft:rotation",
+      "keyframes": [
+        {"timestamp": 0.0, "target": [0.0, -25.0, 0.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.1875, "target": [0.0, 25.0, 0.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.375, "target": [0.0, -25.0, 0.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.5625, "target": [0.0, 25.0, 0.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.75, "target": [0.0, -25.0, 0.0], "interpolation": "minecraft:catmullrom"}
+      ]
+    },
+    {
+      "bone": "leftHindLeg",
+      "target": "minecraft:rotation",
+      "keyframes": [
+        {"timestamp": 0.0, "target": [-30.0, 0.0, 0.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.375, "target": [10.0, 0.0, 0.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.75, "target": [-30.0, 0.0, 0.0], "interpolation": "minecraft:catmullrom"}
+      ]
+    },
+    {
+      "bone": "rightHindLeg",
+      "target": "minecraft:rotation",
+      "keyframes": [
+        {"timestamp": 0.0, "target": [10.0, 0.0, 0.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.375, "target": [-30.0, 0.0, 0.0], "interpolation": "minecraft:catmullrom"},
+        {"timestamp": 0.75, "target": [10.0, 0.0, 0.0], "interpolation": "minecraft:catmullrom"}
+      ]
+    }
+  ]
+}

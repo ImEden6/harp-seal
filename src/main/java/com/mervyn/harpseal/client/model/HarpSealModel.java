@@ -15,55 +15,32 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.client.entity.animation.json.AnimationHolder;
+
+import java.util.stream.Stream;
 
 public class HarpSealModel extends EntityModel<HarpSealRenderState> {
    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(HarpSeal.id("harp_seal"), "main");
    // lines up with HarpSealEntity.animations
-   private static final AnimationDefinition[] DEFINITIONS = {
-         HarpSealAnimations.breathing,
-         HarpSealAnimations.wink,
-         HarpSealAnimations.sniffing,
-         HarpSealAnimations.rotateEyebrow1,
-         HarpSealAnimations.rotateEyebrow2,
-         HarpSealAnimations.moveLeftEyebrow,
-         HarpSealAnimations.moveRightEyebrow,
-         HarpSealAnimations.headLookLeft,
-         HarpSealAnimations.headLookRight,
-         HarpSealAnimations.headLookUp,
-         HarpSealAnimations.makeSound1,
-         HarpSealAnimations.slapSideDefault,
-         HarpSealAnimations.startWalking,
-         HarpSealAnimations.walking,
-         HarpSealAnimations.walkingLoop,
-         HarpSealAnimations.bellySlide,
-         HarpSealAnimations.stopWalking,
-         HarpSealAnimations.danceIntro,
-         HarpSealAnimations.danceLoop,
-         HarpSealAnimations.flipperWave,
-         HarpSealAnimations.worm,
-         HarpSealAnimations.danceIntroToSpin,
-         HarpSealAnimations.danceSpinToIntro,
-         HarpSealAnimations.breakdance,
-         HarpSealAnimations.breakdanceIn,
-         HarpSealAnimations.breakdanceOut,
-         HarpSealAnimations.fromNormalToSleeping,
-         HarpSealAnimations.sleepingLoop,
-         HarpSealAnimations.fromSleepingToNormal,
-         HarpSealAnimations.fromNormalToStanding,
-         HarpSealAnimations.standingLoop,
-         HarpSealAnimations.fromStandingToNormal,
-         HarpSealAnimations.slapSideWhenStanding,
-         HarpSealAnimations.eat,
-         HarpSealAnimations.panting,
-         HarpSealAnimations.bite
-   };
-   public static final int ANIMATION_COUNT = DEFINITIONS.length;
+   private static final AnimationHolder[] DEFINITIONS = Stream.of(
+         "breathing", "wink", "sniffing", "rotate_eyebrow1", "rotate_eyebrow2", "move_left_eyebrow",
+         "move_right_eyebrow", "head_look_left", "head_look_right", "head_look_up", "make_sound1",
+         "slap_side_default", "start_walking", "walking", "walking_loop", "belly_slide", "stop_walking",
+         "dance_intro", "dance_loop", "flipper_wave", "worm", "dance_intro_to_spin", "dance_spin_to_intro",
+         "breakdance", "breakdance_in", "breakdance_out", "from_normal_to_sleeping", "sleeping_loop",
+         "from_sleeping_to_normal", "from_normal_to_standing", "standing_loop", "from_standing_to_normal",
+         "slap_side_when_standing", "eat", "panting", "bite", "swimming"
+      )
+      .map(name -> getAnimation(HarpSeal.id("harp_seal/" + name)))
+      .toArray(AnimationHolder[]::new);
+   public static final int ANIMATION_COUNT = DEFINITIONS.length - 1;
+   private static final int SWIMMING = ANIMATION_COUNT;
    private static final int RUNNING = 14;
    private final ModelPart rootz;
    private final ModelPart head;
    private final ModelPart[] cosmetics;
-   private final KeyframeAnimation[] animations = new KeyframeAnimation[ANIMATION_COUNT];
-   private final KeyframeAnimation swimming;
+   private final AnimationDefinition[] bakedFrom = new AnimationDefinition[DEFINITIONS.length];
+   private final KeyframeAnimation[] animations = new KeyframeAnimation[DEFINITIONS.length];
 
    public HarpSealModel(ModelPart root) {
       super(root);
@@ -73,10 +50,15 @@ public class HarpSealModel extends EntityModel<HarpSealRenderState> {
       for (int i = 0; i < this.cosmetics.length; i++) {
          this.cosmetics[i] = this.head.getChild("cosmetic_" + HarpSealEntity.COSMETICS[i]);
       }
-      for (int i = 0; i < ANIMATION_COUNT; i++) {
-         this.animations[i] = DEFINITIONS[i].bake(root);
+   }
+
+   private KeyframeAnimation animation(int index) {
+      AnimationDefinition definition = DEFINITIONS[index].get();
+      if (definition != this.bakedFrom[index]) {
+         this.bakedFrom[index] = definition;
+         this.animations[index] = definition.bake(this.root);
       }
-      this.swimming = HarpSealAnimations.swimming.bake(root);
+      return this.animations[index];
    }
 
    public static LayerDefinition createBodyLayer() {
@@ -254,13 +236,13 @@ public class HarpSealModel extends EntityModel<HarpSealRenderState> {
       }
       if (state.isInWater) {
          this.rootz.xRot = state.xRot * Mth.DEG_TO_RAD;
-         this.swimming.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, state.isBaby ? 2.5F : 5.0F, 20.0F);
+         this.animation(SWIMMING).applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, state.isBaby ? 2.5F : 5.0F, 20.0F);
       } else if (state.restState != HarpSealEntity.REST_SLEEPING) {
          this.head.yRot += state.yRot * Mth.DEG_TO_RAD * 0.5F;
          this.head.xRot += state.xRot * Mth.DEG_TO_RAD * 0.5F;
       }
       for (int i = 0; i < ANIMATION_COUNT; i++) {
-         this.animations[i].apply(state.animations[i], state.ageInTicks, i == RUNNING ? 4.0F : 1.0F);
+         this.animation(i).apply(state.animations[i], state.ageInTicks, i == RUNNING ? 4.0F : 1.0F);
       }
    }
 }
