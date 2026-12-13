@@ -99,4 +99,4 @@ The jar is written to `build/libs/`. Use `./gradlew runClient` to try it in a de
 
 ## License
 
-CC0 1.0. See [LICENSE](LICENSE).
+Code is MIT. Textures, models, animations, sounds and the rest of `src/main/resources/assets/` are All Rights Reserved, and so is the entity model. See `LICENSE`.
